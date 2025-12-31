@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./",
+
+    "types": ["node", "express"],
+
+    "baseUrl": "./",
+    "paths": {
+      "@/*": ["src/*"],
+      "@domain/*": ["src/domain"],
+      "@app/*": ["src/application"],
+      "@infra/*": ["src/infrastructure"],
+      "@presentation/*": ["src/presentation"]
+    },
+
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+
+    "noUncheckedIndexedAccess": true,
+
+    "strict": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  
+  "exclude": [
+    "node_modules",
+    "dist",
+    "eslint.config.mts"
+  ]
+}

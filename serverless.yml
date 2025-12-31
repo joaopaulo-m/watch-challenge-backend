@@ -1,0 +1,81 @@
+service: task-manager-api
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  
+  environment:
+    NODE_ENV: ${self:provider.stage}
+    DATABASE_URL: ${env:DATABASE_URL}
+    JWT_SECRET: ${env:JWT_SECRET}
+    JWT_EXPIRES_IN: 24h
+    CORS_ORIGIN: ${env:CORS_ORIGIN, '*'}
+    REDIS_HOST: ${env:REDIS_HOST}
+    REDIS_PORT: ${env:REDIS_PORT, '6379'}
+    REDIS_PASSWORD: ${env:REDIS_PASSWORD, ''}
+  
+  # VPC Configuration (ElastiCache VPC)
+  vpc:
+    securityGroupIds:
+      - ${env:SECURITY_GROUP_ID}
+    subnetIds:
+      - ${env:SUBNET_ID_1}
+      - ${env:SUBNET_ID_2}
+  
+  logs:
+    restApi: true
+  
+  apiGateway:
+    shouldStartNameWithService: true
+    throttle:
+      burstLimit: 200
+      rateLimit: 100
+    metrics: true
+
+functions:
+  api:
+    handler: lambdas/api-handler.handler
+    timeout: 30
+    memorySize: 512
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: '*'
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+            allowCredentials: false
+  
+  # Health check endpoint
+  health:
+    handler: lambdas/api-handler.healthCheck
+    events:
+      - httpApi:
+          path: /health
+          method: GET
+
+plugins:
+  - serverless-offline
+  - serverless-dotenv-plugin
+
+custom:
+  serverless-offline:
+    httpPort: 3000
+    lambdaPort: 3002
+
+package:
+  exclude:
+    - node_modules/**
+    - __tests__/**
+    - .git/**
+    - .env*
+    - docker-compose.yml
+    - Dockerfile
+  include:
+    - src/**
+    - lambdas/**
+    - prisma/schema.prisma

@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/infrastructure/database/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id       String @id
+  name     String
+  email    String @unique
+  password String
+
+  users_tasks UserTask[]
+  comments    Comment[]
+
+  @@map("users")
+}
+
+model Category {
+  id    String @id
+  name  String
+  color String
+
+  tasks Task[]
+
+  @@map("categories")
+}
+
+model Task {
+  id          String   @id
+  name        String
+  description String   @db.Text
+  due_date    DateTime
+  category_id String
+
+  category    Category   @relation(fields: [category_id], references: [id], onDelete: Cascade)
+  users_tasks UserTask[]
+  subtasks    Subtask[]
+  comments    Comment[]
+
+  @@map("tasks")
+}
+
+model UserTask {
+  id      String @id
+  user_id String
+  task_id String
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  task Task @relation(fields: [task_id], references: [id], onDelete: Cascade)
+
+  @@map("users_tasks")
+}
+
+model Subtask {
+  id           String  @id
+  task_id      String
+  title        String
+  is_completed Boolean
+
+  task Task @relation(fields: [task_id], references: [id], onDelete: Cascade)
+
+  @@map("subtasks")
+}
+
+model Comment {
+  id         String   @id
+  task_id    String
+  user_id    String
+  content    String   @db.Text
+  created_at DateTime
+
+  task Task @relation(fields: [task_id], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}

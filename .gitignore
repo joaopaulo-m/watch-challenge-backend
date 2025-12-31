@@ -1,0 +1,3 @@
+/node_modules
+/infrastructure/database/prisma
+.env
